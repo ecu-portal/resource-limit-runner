@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resource Limit Runner - control panel</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">RL</div>
+    <div>
+      <h1>Resource Limit Runner</h1>
+      <p class="sub">Systems Programming &middot; Project 76 &middot; runs a command under setrlimit() and reports violations</p>
+    </div>
+  </div>
+  <div class="status" id="status">
+    <span class="dot" id="status-dot"></span>
+    <span id="status-text">checking the runner...</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel form-panel">
+    <h2>Run a command under limits</h2>
+
+    <div class="presets" id="presets" aria-label="prepared scenarios"></div>
+
+    <form id="run-form" autocomplete="off">
+      <label class="field wide">
+        <span>Command</span>
+        <input id="command" type="text" placeholder="./bin/cpu_burn" spellcheck="false">
+        <small>Arguments are passed one by one, without a shell. Tick "run through a shell" to use <code>/bin/sh -c</code>.</small>
+      </label>
+
+      <div class="grid">
+        <label class="field">
+          <span>CPU time (s)</span>
+          <input id="cpu" type="number" min="1" max="86400" step="1" placeholder="e.g. 2">
+        </label>
+        <label class="field">
+          <span>Memory</span>
+          <input id="mem" type="text" placeholder="e.g. 64M">
+        </label>
+        <label class="field">
+          <span>Open files</span>
+          <input id="nofile" type="number" min="3" step="1" placeholder="e.g. 32">
+        </label>
+        <label class="field">
+          <span>Max file size</span>
+          <input id="fsize" type="text" placeholder="e.g. 64K">
+        </label>
+        <label class="field">
+          <span>Wall-clock guard (s)</span>
+          <input id="wall" type="number" min="0.1" step="0.1" placeholder="e.g. 5">
+        </label>
+        <label class="field">
+          <span>Label (optional)</span>
+          <input id="label" type="text" placeholder="demo run">
+        </label>
+      </div>
+
+      <label class="check">
+        <input id="shell" type="checkbox">
+        <span>Run through a shell (<code>/bin/sh -c</code>)</span>
+      </label>
+
+      <div class="actions">
+        <button type="submit" id="run-button">Run under limits</button>
+        <span class="hint" id="form-hint">Set at least one limit.</span>
+      </div>
+      <div class="alert" id="error" hidden></div>
+    </form>
+  </section>
+
+  <section class="panel result-panel" id="result-panel">
+    <div class="empty" id="empty-state">
+      <h2>No run yet</h2>
+      <p>Pick a prepared scenario or fill in the form. The panel shows exactly what the compiled
+        <code>bin/rlrun</code> reports, so what you see here is what the terminal shows.</p>
+    </div>
+
+    <div id="result" hidden>
+      <div class="verdict-row">
+        <span class="badge" id="verdict-badge">-</span>
+        <span class="verdict-code" id="verdict-code"></span>
+      </div>
+      <p class="reason" id="reason"></p>
+
+      <dl class="metrics">
+        <div><dt>Status</dt><dd id="m-status">-</dd></div>
+        <div><dt>Wall time</dt><dd id="m-wall">-</dd></div>
+        <div><dt>CPU time</dt><dd id="m-cpu">-</dd></div>
+        <div><dt>Peak resident</dt><dd id="m-rss">-</dd></div>
+        <div><dt>Peak virtual</dt><dd id="m-vm">-</dd></div>
+        <div><dt>Peak descriptors</dt><dd id="m-fds">-</dd></div>
+      </dl>
+
+      <h3>Command line the panel used</h3>
+      <pre class="mono" id="command-line"></pre>
+
+      <h3>Program output</h3>
+      <div class="output-tabs">
+        <button type="button" class="tab active" data-target="stdout-box">stdout</button>
+        <button type="button" class="tab" data-target="stderr-box">stderr</button>
+      </div>
+      <pre class="mono output" id="stdout-box"></pre>
+      <pre class="mono output" id="stderr-box" hidden></pre>
+    </div>
+  </section>
+</main>
+
+<section class="panel history-panel">
+  <h2>Recent runs</h2>
+  <p class="hint">Click a row to load its settings back into the form.</p>
+  <table id="history">
+    <thead>
+      <tr><th>Time</th><th>Command</th><th>Limits</th><th>Verdict</th><th>Wall</th><th>CPU</th></tr>
+    </thead>
+    <tbody id="history-body">
+      <tr><td colspan="6" class="hint">nothing yet</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <span>Every run is executed by <code>bin/rlrun</code> on this machine. The panel listens on the local address only.</span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
