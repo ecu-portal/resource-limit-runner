@@ -1,0 +1,17 @@
+bin/
+build/
+gui/runs.jsonl
+*.o
+__pycache__/
+*.pyc
+
+# build output
+bin/
+build/
+*.o
+
+# generated at runtime
+gui/runs.jsonl
+experiments/history.jsonl
+__pycache__/
+*.pyc
